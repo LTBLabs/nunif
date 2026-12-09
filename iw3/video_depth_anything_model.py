@@ -30,6 +30,10 @@ MODEL_FILES = {
     "VDA_Metric_B": path.join(HUB_MODEL_DIR, "checkpoints", "metric_video_depth_anything_vitb.pth"),
     "VDA_Metric_L": path.join(HUB_MODEL_DIR, "checkpoints", "metric_video_depth_anything_vitl.pth"),
 }
+# torch.hub repo providing the VDA models. Default: LTBLabs fork with the VRAM reductions that let
+# VDA_L run at native 1080p on a 24 GB GPU. Override with IW3_VDA_HUB_REPO, e.g.
+# IW3_VDA_HUB_REPO=nagadomi/Video-Depth-Anything_iw3:main for the stock models.
+VDA_HUB_REPO = os.getenv("IW3_VDA_HUB_REPO", "LTBLabs/Video-Depth-Anything:iw3-vram")
 METRIC_PADDING = 14
 AA_SUPPORT_MODELS = {
     "VDA_S",
@@ -126,7 +130,7 @@ class VideoDepthAnythingModel(BaseDepthModel):
         if self.metric_depth:
             # MetricVideoDepthAnything
             if not os.getenv("IW3_DEBUG"):
-                model = torch.hub.load("nagadomi/Video-Depth-Anything_iw3:main",
+                model = torch.hub.load(VDA_HUB_REPO,
                                        "MetricVideoDepthAnythingOnline", encoder=encoder, device=device,
                                        verbose=False, trust_repo=True)
             else:
@@ -137,7 +141,7 @@ class VideoDepthAnythingModel(BaseDepthModel):
         else:
             # VideoDepthAnything
             if not os.getenv("IW3_DEBUG"):
-                model = torch.hub.load("nagadomi/Video-Depth-Anything_iw3:main",
+                model = torch.hub.load(VDA_HUB_REPO,
                                        "VideoDepthAnythingOnline", encoder=encoder, device=device,
                                        verbose=False, trust_repo=True)
             else:
@@ -280,7 +284,7 @@ class VideoDepthAnythingModel(BaseDepthModel):
 
     @classmethod
     def force_update(cls):
-        BaseDepthModel.force_update_hub("nagadomi/Video-Depth-Anything_iw3:main", "VideoDepthAnythingOnline")
+        BaseDepthModel.force_update_hub(VDA_HUB_REPO, "VideoDepthAnythingOnline")
 
     def compile(self):
         if self.model_backup is None:

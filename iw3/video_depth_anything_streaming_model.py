@@ -5,7 +5,7 @@ from torchvision.transforms import functional as TF
 from nunif.device import create_device, autocast, device_is_mps, device_is_xpu # noqa
 from nunif.models.utils import compile_model
 from .base_depth_model import BaseDepthModel, HUB_MODEL_DIR
-from .video_depth_anything_model import batch_preprocess, postprocess
+from .video_depth_anything_model import batch_preprocess, postprocess, VDA_HUB_REPO
 from .models import DepthAA
 
 
@@ -55,7 +55,7 @@ class VideoDepthAnythingStreamingModel(BaseDepthModel):
         encoder = NAME_MAP[model_type]
         metric_depth = model_type in METRIC_DEPTH_TYPES
         if not os.getenv("IW3_DEBUG"):
-            model = torch.hub.load("nagadomi/Video-Depth-Anything_iw3:main",
+            model = torch.hub.load(VDA_HUB_REPO,
                                    "VideoDepthAnythingStreaming", encoder=encoder, metric_depth=metric_depth, device=device,
                                    verbose=False, trust_repo=True)
         else:
@@ -130,7 +130,7 @@ class VideoDepthAnythingStreamingModel(BaseDepthModel):
 
     @classmethod
     def force_update(cls):
-        BaseDepthModel.force_update_hub("nagadomi/Video-Depth-Anything_iw3:main", "VideoDepthAnythingStreaming")
+        BaseDepthModel.force_update_hub(VDA_HUB_REPO, "VideoDepthAnythingStreaming")
 
     def compile(self):
         if self.model_backup is None:
